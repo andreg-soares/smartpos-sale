@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="PxUsage,HardcodedText,Typos"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#FFFFFF"
+    android:orientation="vertical"
+    android:padding="16px">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/receipt_title"
+        android:textColor="#000000"
+        android:textSize="28px"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12px"
+        android:text="--------------------------------"
+        android:textColor="#000000"
+        android:textSize="20px" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/receipt_transaction_id"
+        android:textColor="#000000"
+        android:textSize="18px" />
+
+    <TextView
+        android:id="@+id/receiptTransactionId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#000000"
+        android:textSize="20px" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12px"
+        android:text="@string/receipt_amount"
+        android:textColor="#000000"
+        android:textSize="18px" />
+
+    <TextView
+        android:id="@+id/receiptAmount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#000000"
+        android:textSize="30px"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12px"
+        android:text="@string/receipt_payment_type"
+        android:textColor="#000000"
+        android:textSize="18px" />
+
+    <TextView
+        android:id="@+id/receiptPaymentType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#000000"
+        android:textSize="30px"
+        android:textStyle="bold" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12px"
+        android:text="@string/receipt_status"
+        android:textColor="#000000"
+        android:textSize="18px" />
+
+    <TextView
+        android:id="@+id/receiptStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#000000"
+        android:textSize="26px"
+        android:textStyle="bold" />
+</LinearLayout>

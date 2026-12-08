@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">SmartPOS</string>
+
+    <!-- Home -->
+    <string name="home_title">SmartPOS</string>
+    <string name="home_sell">Vender</string>
+
+    <!-- Sale screen -->
+    <string name="sale_title">Nova venda</string>
+    <string name="sale_amount_hint">Valor (ex: 10,00)</string>
+    <string name="sale_debit">Débito</string>
+    <string name="sale_credit">Crédito</string>
+    <string name="sale_pay">Pagar</string>
+    <string name="sale_processing">Processando pagamento...</string>
+    <string name="sale_finished_title">Venda finalizada</string>
+    <string name="sale_invalid_amount">Informe um valor válido</string>
+    <string name="action_close">Fechar</string>
+
+    <!-- Receipt -->
+    <string name="receipt_title">COMPROVANTE</string>
+    <string name="receipt_transaction_id">Id da transação</string>
+    <string name="receipt_amount">Valor</string>
+    <string name="receipt_payment_type">Tipo de pagamento</string>
+    <string name="receipt_status">Status</string>
+</resources>
