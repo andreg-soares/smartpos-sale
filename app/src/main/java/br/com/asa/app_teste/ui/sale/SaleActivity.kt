@@ -2,15 +2,19 @@ package br.com.asa.app_teste.ui.sale
 
 import android.os.Bundle
 import android.text.method.DigitsKeyListener
+import android.util.Log
 import android.view.View
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.view.setPadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -30,9 +34,11 @@ import kotlinx.coroutines.launch
 class SaleActivity : AppCompatActivity() {
 
     private val viewModel: SaleViewModel by viewModels {
-        SaleViewModel.Factory((application as App).saleProcessor)
+        SaleViewModel.Factory((application as App).saleRepository)
     }
     private val adapter = SaleAdapter()
+    private var resultDialog: AlertDialog? = null
+    private var resultDialogFor: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,28 +67,50 @@ class SaleActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.state.collect { state ->
-                        amount.error = state.amountError?.let { getString(it) }
-                        adapter.submitList(state.sales)
-                        loadingOverlay.isVisible = state.sales.any { it.status == SaleStatus.PROCESSING }
-                    }
+                viewModel.state.collect { state ->
+                    amount.error = state.amountError?.let { getString(it) }
+                    adapter.submitList(state.sales)
+
+                    val processing = state.sales.any { it.status == SaleStatus.PROCESSING }
+                    loadingOverlay.isVisible = processing
+                    keepScreenOn(processing)
+
+                    state.resultToShow?.let { if (it.transactionId != resultDialogFor) showResult(it) }
                 }
-                launch { viewModel.finished.collect { showReceipt(it) } }
             }
         }
     }
 
-    private fun showReceipt(sale: Sale) {
+    private fun keepScreenOn(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun showResult(sale: Sale) {
+        resultDialogFor = sale.transactionId
+
         val image = ImageView(this).apply {
             setImageBitmap(ReceiptRenderer.render(this@SaleActivity, sale))
             adjustViewBounds = true
             setPadding(24, 24, 24, 24)
         }
-        AlertDialog.Builder(this)
+
+        val builder = AlertDialog.Builder(this)
             .setTitle(R.string.sale_finished_title)
-            .setView(image)
+            .setView(ScrollView(this).apply { addView(image) })
             .setPositiveButton(R.string.action_close, null)
-            .show()
+            .setOnDismissListener { viewModel.resultShow(sale.transactionId) }
+        if (!sale.printed) {
+            builder.setNeutralButton(R.string.action_reprint) { _, _ -> viewModel.reprint(sale.transactionId) }
+        }
+        resultDialog = builder.show()
+    }
+
+    override fun onDestroy() {
+        resultDialog?.setOnDismissListener(null)
+        resultDialog?.dismiss()
+        resultDialog = null
+        resultDialogFor = null
+        super.onDestroy()
     }
 }

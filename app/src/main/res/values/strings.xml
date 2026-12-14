@@ -15,11 +15,16 @@
     <string name="sale_finished_title">Venda finalizada</string>
     <string name="sale_invalid_amount">Informe um valor válido</string>
     <string name="action_close">Fechar</string>
+    <string name="action_reprint">Reimprimir</string>
 
     <!-- Receipt -->
-    <string name="receipt_title">COMPROVANTE</string>
+    <string name="receipt_title">COMPROVANTE DE VENDA</string>
+    <string name="receipt_merchant">Estabelecimento</string>
+    <string name="receipt_terminal">Terminal</string>
     <string name="receipt_transaction_id">Id da transação</string>
     <string name="receipt_amount">Valor</string>
     <string name="receipt_payment_type">Tipo de pagamento</string>
     <string name="receipt_status">Status</string>
+    <string name="receipt_divider">--------------------------------</string>
+    <string name="receipt_footer">VIA DO CLIENTE</string>
 </resources>

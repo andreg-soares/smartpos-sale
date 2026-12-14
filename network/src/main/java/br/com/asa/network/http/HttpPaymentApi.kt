@@ -58,6 +58,7 @@ class HttpPaymentApi(
                     AesGcm.encrypt(request.toJson().toByteArray(Charsets.UTF_8), aesKey),
                     Base64.NO_WRAP
                 )
+                conn.outputStream.use { it.write(body) }
                 val code = conn.responseCode
                 if (code != 200 && code != 201) throw IOException("response code $code")
             } finally {
