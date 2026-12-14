@@ -9,10 +9,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.TextView
 import br.com.asa.app_teste.R
+import br.com.asa.app_teste.config.PosConfig
 import br.com.asa.app_teste.domain.Sale
 import br.com.asa.app_teste.domain.label
 import br.com.asa.app_teste.domain.toReais
 import br.com.asa.network.model.label
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object ReceiptRenderer {
 
@@ -22,6 +26,14 @@ object ReceiptRenderer {
         view.findViewById<TextView>(R.id.receiptPaymentType).text = sale.paymentType.label()
         view.findViewById<TextView>(R.id.receiptAmount).text = sale.amount.toReais()
         view.findViewById<TextView>(R.id.receiptStatus).text = sale.status.label()
+
+        view.findViewById<TextView>(R.id.receiptDate).text =
+            SimpleDateFormat(
+                "dd/MM/yyyy HH:mm:ss",
+                Locale.forLanguageTag("pt-BR")
+            ).format(Date(sale.createdAt))
+        view.findViewById<TextView>(R.id.receiptMerchantId).text = PosConfig.MERCHANT_ID
+        view.findViewById<TextView>(R.id.receiptTerminalId).text = PosConfig.TERMINAL_ID
 
         view.measure(
             View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),

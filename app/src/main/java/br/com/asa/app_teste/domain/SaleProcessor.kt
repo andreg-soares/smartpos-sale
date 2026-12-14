@@ -30,19 +30,16 @@ class SaleProcessor(
         val finalStatus: TransactionStatus? = try {
             withTimeoutOrNull(timeoutMs) { authorizeAndPoll(request) }
         } catch (e: CancellationException) {
+            undo(request)
             throw e
         } catch (e: Exception) {
-            Log.w("SaleProcessor", "authorize/poll failed", e)
+            Log.w(TAG, "authorize/poll failed", e)
             null
         }
-        val status = if (finalStatus != null) finalStatus.toSaleStatus() else undo(request)
-        return sale.copy(status = status).also {
-            try {
-                printer.print(it)
-            } catch (e: Exception) {
-                Log.w("SaleProcessor", "printer.print failed", e)
-            }
-        }
+
+        val status = finalStatus?.toSaleStatus() ?: undo(request)
+        val result = sale.copy(status = status)
+        return result.copy(printed = print(result))
     }
 
     private suspend fun authorizeAndPoll(request: TransactionRequest): TransactionStatus {
@@ -55,21 +52,37 @@ class SaleProcessor(
 
     private suspend fun undo(request: TransactionRequest): SaleStatus =
         withContext(NonCancellable) {
-            repeat(3) { attempt ->
+            repeat(UNDO_ATTEMPTS) { attempt ->
                 try {
                     api.undo(request)
                     return@withContext SaleStatus.UNDONE
                 } catch (e: Exception) {
-                    if (attempt < 2) delay(500)
+                    Log.w(TAG, "Undo attempt ${attempt + 1} failed", e)
+                    if (attempt < UNDO_ATTEMPTS - 1) delay(UNDO_RETRY_DELAY_MS)
                 }
             }
             SaleStatus.UNDO_FAILED
         }
 
-    fun TransactionStatus.toSaleStatus() = when (this) {
+    suspend fun print(sale: Sale): Boolean = try {
+        printer.print(sale)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "printer.print error", e)
+        false
+    }
+
+    private fun TransactionStatus.toSaleStatus() = when (this) {
         TransactionStatus.APPROVED -> SaleStatus.APPROVED
         TransactionStatus.REJECTED -> SaleStatus.REJECTED
         TransactionStatus.UNDONE -> SaleStatus.UNDONE
     }
 
+    private companion object {
+        const val TAG = "SaleProcessor"
+        const val UNDO_ATTEMPTS = 3
+        const val UNDO_RETRY_DELAY_MS = 500L
+    }
 }
